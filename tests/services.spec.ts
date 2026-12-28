@@ -2,7 +2,7 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Cause, Deferred, Effect, Exit, Fiber } from 'effect'
-import { addDependency } from 'nypm'
+import { addDependency, type OperationResult } from 'nypm'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { optional } from '../src/effects'
 import { CliError } from '../src/errors'
@@ -19,8 +19,8 @@ describe('Effect service boundaries', () => {
       const started = yield* Deferred.make<void>()
       let complete!: () => void
       let completed = false
-      vi.mocked(addDependency).mockImplementationOnce(() => new Promise<void>((resolve) => {
-        complete = () => { completed = true; resolve() }
+      vi.mocked(addDependency).mockImplementationOnce(() => new Promise<OperationResult>((resolve) => {
+        complete = () => { completed = true; resolve({}) }
         Deferred.doneUnsafe(started, Effect.void)
       }))
       const dependencies = yield* Dependencies
